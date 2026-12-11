@@ -263,3 +263,56 @@ const PRODUCTS = [
     desc: "ロング丈で大人っぽいサンタドレス。寒い夜のパーティーでも安心🎅",
     link: "https://a.r10.to/h5uxfg"
   },
+];
+let activeGenre = "すべて";
+const grid = document.getElementById("grid");
+const empty = document.getElementById("empty");
+const count = document.getElementById("count");
+const searchInput = document.getElementById("search");
+const filtersEl = document.getElementById("filters");
+
+GENRES.forEach(g => {
+  const btn = document.createElement("button");
+  btn.className = "filter-btn" + (g === activeGenre ? " active" : "");
+  btn.textContent = g;
+  btn.addEventListener("click", () => {
+    activeGenre = g;
+    filtersEl.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.textContent === g));
+    render();
+  });
+  filtersEl.appendChild(btn);
+});
+
+searchInput.addEventListener("input", render);
+
+function render() {
+  const q = searchInput.value.trim().toLowerCase();
+  const items = PRODUCTS.filter(p => {
+    const genreOk = activeGenre === "すべて" || p.genres.includes(activeGenre);
+    const text = (p.name + " " + p.shop + " " + p.desc + " " + p.genres.join(" ")).toLowerCase();
+    return genreOk && (!q || text.includes(q));
+  });
+
+  count.textContent = items.length + " 件の衣装";
+  empty.hidden = items.length > 0;
+  grid.innerHTML = items.map(p => `
+    <article class="card">
+      <div class="thumb">👗${p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.remove()">` : ""}</div>
+      <div class="body">
+        <div class="tags">${p.genres.map(g => `<span class="tag">${g}</span>`).join("")}</div>
+        <h2>${p.name}</h2>
+        <p class="shop">${p.shop}</p>
+        <p class="desc">${p.desc}</p>
+        <a class="buy-btn" href="${p.link}" target="_blank" rel="noopener sponsored">
+          楽天市場で見る
+          <small>#PR 広告リンク</small>
+        </a>
+      </div>
+    </article>
+  `).join("");
+}
+
+render();
+</script>
+</body>
+</html>
