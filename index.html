@@ -328,9 +328,9 @@ function render() {
 
   count.textContent = items.length + " 件の衣装";
   empty.hidden = items.length > 0;
-  grid.innerHTML = items.map(p => `
+  grid.innerHTML = items.map((p, i) => `
     <article class="card">
-      <div class="thumb">👗${p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.remove()">` : ""}</div>
+      <div class="thumb">${p.img ? `<img src="${p.img.includes("thumbnail.image.rakuten.co.jp") ? p.img + "?_ex=600x600" : p.img}" alt="${p.name}" loading="${i < 8 ? "eager" : "lazy"}" decoding="async" onerror="this.parentElement.textContent='👗'">` : "👗"}</div>
       <div class="body">
         <div class="tags">${p.genres.map(g => `<span class="tag">${g}</span>`).join("")}</div>
         <h2>${p.name}</h2>
